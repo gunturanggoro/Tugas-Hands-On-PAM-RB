@@ -6,11 +6,13 @@
 data class Product(val nama: String, val harga: Int, val stok: Int)
 
 fun produkDiAtasHarga(produk: List<Product>, minHarga: Int): List<String> {
+    return produk
     // TODO 1: Saring (filter) produk yang harga-nya > minHarga
+    .filter { it.harga > minHarga }
     // TODO 2: Urutkan (sortedBy) hasil saringan dari harga termurah
+    .sortedBy { it.harga }
     // TODO 3: Ubah (map) menjadi List<String> berisi nama produk saja
-
-    return emptyList()
+    .map { it.nama }
 }
 
 fun main() {
