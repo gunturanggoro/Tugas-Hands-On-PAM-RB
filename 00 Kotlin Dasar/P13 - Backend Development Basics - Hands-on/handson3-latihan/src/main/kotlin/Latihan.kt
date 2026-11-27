@@ -1,5 +1,6 @@
 import com.sun.net.httpserver.HttpServer
 import java.net.InetSocketAddress
+import kotlin.coroutines.coroutineContext
 
 // Hands-on 3: Request Handling & Status Code
 // Tugas:
@@ -17,15 +18,20 @@ fun main() {
     server.createContext("/echo") { exchange ->
         if (exchange.requestMethod != "POST") {
             // TODO 1: Kirim status 405 Method Not Allowed (body kosong,
-            // pakai sendResponseHeaders(405, -1) lalu return)
+            exchange.sendResponseHeaders(405, -1)
+            return@createContext
         }
 
         // TODO 2: Ganti baris di bawah ini dengan kode yang membaca seluruh isi
         // exchange.requestBody menjadi ByteArray (gunakan exchange.requestBody.readBytes())
-        val requestBytes: ByteArray = belumDiimplementasikan
+        val requestBytes: ByteArray = exchange.requestBody.use { it.readBytes() }
 
         // TODO 3: Kirim balik requestBytes sebagai response body,
         // dengan status 200
+        exchange.sendResponseHeaders(200, requestBytes.size.toLong())
+        exchange.responseBody.use { outputStream ->
+            outputStream.write(requestBytes)
+        }
     }
 
     server.createContext("/") { exchange ->
@@ -33,6 +39,13 @@ fun main() {
         // context lain (mis. "/foo", "/bar"). Kirim status 404 Not Found
         // dengan body teks "Not Found: <path>" (ambil path dari
         // exchange.requestURI.path)
+        val path = exchange.requestURI.path
+        val body = "Not found: $path".toByteArray((Charsets.UTF_8))
+
+        exchange.sendResponseHeaders(404, body.size.toLong())
+        exchange.responseBody.use { outputStream ->
+            outputStream.write(body)
+        }
     }
 
     server.start()
