@@ -34,6 +34,7 @@ data class RemoteUser(
 //             }
 //         }
 val client: HttpClient = HttpClient {
+    expectSuccess = true
     install(ContentNegotiation) {
         json(Json { ignoreUnknownKeys = true })
     }

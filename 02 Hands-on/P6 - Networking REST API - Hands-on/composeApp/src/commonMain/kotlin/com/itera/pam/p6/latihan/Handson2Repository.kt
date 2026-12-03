@@ -24,10 +24,10 @@ class UserRepository {
     suspend fun getUsers(): List<RemoteUser> = fetchUsers()
 }
 
-sealed class UiState {
-    data object Loading : UiState()
-    data class Success(val users: List<RemoteUser>) : UiState()
-    data class Error(val message: String) : UiState()
+sealed interface UiState {
+    data object Loading : UiState
+    data class Success(val users: List<RemoteUser>) : UiState
+    data class Error(val message: String) : UiState
 }
 
 class UserListStateHolder(
@@ -47,7 +47,7 @@ class UserListStateHolder(
         } catch (e: Exception) {
             // TODO 4: jika gagal (catch Exception e), set _state.value ke
             //         UiState.Error(e.message ?: "Terjadi kesalahan")
-            _state.value = UiState.Error(e.message ?: "Terjadi kesalahan")
+            _state.value = UiState.Error(pesanUntuk(e))
         }
     }
 }
