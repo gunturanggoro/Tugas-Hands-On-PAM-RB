@@ -5,12 +5,22 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 
 actual class DatabaseDriverFactory {
     actual fun createDriver(): SqlDriver {
-        // Driver JDBC SQLite tidak otomatis membuat tabel — kita harus
-        // memanggil AppDatabase.Schema.create(driver) secara manual sekali
-        // sebelum digunakan (berbeda dari AndroidSqliteDriver/NativeSqliteDriver
-        // yang sudah menangani ini secara otomatis lewat parameter `schema`).
-        val driver: SqlDriver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-        AppDatabase.Schema.create(driver)
+        // Tantangan: pakai berkas (bukan IN_MEMORY) supaya data bertahan lintas restart.
+        // JdbcSqliteDriver dengan URL file tidak otomatis membuat tabel, jadi skema
+        // dibuat manual. `user_version` dipakai untuk cek skema sudah ada atau belum.
+        val driver: SqlDriver = JdbcSqliteDriver("jdbc:sqlite:catatan.db")
+        val sudahAda = driver.executeQuery(
+            identifier = null,
+            sql = "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='Catatan'",
+            mapper = { cursor ->
+                cursor.next()
+                app.cash.sqldelight.db.QueryResult.Value(cursor.getLong(0) ?: 0L)
+            },
+            parameters = 0
+        ).value
+        if (sudahAda == 0L) {
+            AppDatabase.Schema.create(driver)
+        }
         return driver
     }
 }

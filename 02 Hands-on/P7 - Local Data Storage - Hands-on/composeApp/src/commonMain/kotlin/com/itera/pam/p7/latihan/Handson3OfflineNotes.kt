@@ -47,7 +47,7 @@ fun Handson3Screen(database: AppDatabase) {
     var judul by remember { mutableStateOf("") }
     var isi by remember { mutableStateOf("") }
 
-    Column(modifier = Modifier.padding(16.dp)) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         Text("Hands-on 3: Offline Notes")
         OutlinedTextField(
             value = judul,
@@ -69,7 +69,7 @@ fun Handson3Screen(database: AppDatabase) {
             }
         }) { Text("Tambah") }
 
-        LazyColumn(modifier = Modifier.fillMaxWidth()) {
+        LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
             items(catatanList, key = { it.id }) { catatan ->
                 Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                     Text(catatan.judul)

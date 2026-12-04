@@ -8,6 +8,7 @@ local.properties
 .DS_Store
 captures/
 .cxx/
+*.db
 
 # Solusi hands-on (jawaban) — tidak ikut di-commit, mahasiswa hanya dapat soal latihan
 solusi/
